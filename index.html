@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jeu de l'As</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:       #080a0c;
+      --surface:  #0f1318;
+      --surface2: #161c23;
+      --border:   rgba(255,255,255,0.06);
+      --accent:   #9b2335;
+      --gold:     #c8972a;
+      --gold2:    #e8bc5a;
+      --text:     #cec8be;
+      --muted:    #4a5260;
+      --card-w:   170px;
+      --card-h:   242px;
+      --radius:   13px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* ─────────────────────────── SETUP PAGE ───────────────────────── */
+    #setup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      width: 100%;
+      padding: 40px 24px 60px;
+      position: relative;
+    }
+
+    #setup::before, #setup::after {
+      content: '';
+      position: absolute;
+      left: 50%; transform: translateX(-50%);
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(200,151,42,0.28), transparent);
+      pointer-events: none;
+    }
+    #setup::before { top: 0; height: 18%; }
+    #setup::after  { bottom: 0; height: 18%; }
+
+    .setup-inner {
+      max-width: 400px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .logo-mark {
+      font-size: 3.8rem;
+      line-height: 1;
+      margin-bottom: 22px;
+      color: var(--gold);
+      filter: drop-shadow(0 0 28px rgba(200,151,42,0.3));
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { filter: drop-shadow(0 0 20px rgba(200,151,42,0.25)); }
+      50%       { filter: drop-shadow(0 0 40px rgba(200,151,42,0.5)); }
+    }
+
+    .setup-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2rem, 8vw, 3rem);
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      color: #fff;
+      text-align: center;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .setup-title em { font-style: normal; color: var(--gold); }
+
+    .setup-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .ornament {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      margin-bottom: 34px;
+    }
+    .ornament-line {
+      flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, rgba(200,151,42,0.28));
+    }
+    .ornament-line:last-child {
+      background: linear-gradient(to left, transparent, rgba(200,151,42,0.28));
+    }
+    .ornament-diamond {
+      width: 6px; height: 6px;
+      background: var(--gold);
+      transform: rotate(45deg);
+      opacity: 0.55;
+    }
+
+    .choose-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .suit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .suit-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.24s cubic-bezier(0.34,1.56,0.64,1), border-color 0.22s, box-shadow 0.22s;
+      overflow: hidden;
+      position: relative;
+    }
+    .suit-btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      border-radius: 18px;
+    }
+    .suit-btn:hover { transform: translateY(-5px) scale(1.03); border-color: rgba(200,151,42,0.3); box-shadow: 0 22px 50px rgba(0,0,0,0.65), 0 0 0 1px rgba(200,151,42,0.08); }
+    .suit-btn:hover::after { opacity: 1; }
+    .suit-btn:active { transform: scale(0.97); }
+
+    .suit-btn-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 22px;
+      gap: 10px;
+    }
+    .suit-emoji { font-size: 3.2rem; line-height: 1; }
+    .suit-name {
+      font-family: 'Cinzel', serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .suit-btn.red .suit-name { color: rgba(200,70,70,0.65); }
+    .suit-btn.black .suit-name { color: rgba(180,180,200,0.45); }
+
+    .setup-info {
+      margin-top: 38px;
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      opacity: 0.65;
+    }
+
+    /* ─────────────────────────── GAME VIEW ─────────────────────────── */
+    #game {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 420px;
+      padding: 36px 24px 60px;
+      min-height: 100vh;
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 32px;
+    }
+    .game-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .target-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 5px 14px;
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .target-chip strong { font-size: 1rem; color: var(--text); letter-spacing: 0; }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 30px;
+      gap: 12px;
+    }
+    .progress-label { font-size: 0.66rem; letter-spacing: 0.12em; color: var(--muted); white-space: nowrap; }
+    .progress-track { flex: 1; height: 2px; background: rgba(255,255,255,0.05); border-radius: 1px; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      border-radius: 1px;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ── Card ── */
+    .card-stage {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+      perspective: 1000px;
+    }
+
+    .card {
+      width: var(--card-w);
+      height: var(--card-h);
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+      cursor: pointer;
+    }
+    .card.drawable { animation: floatCard 3.5s ease-in-out infinite; }
+    .card.drawable:hover { animation: none; transform: translateY(-8px) scale(1.03); }
+    .card.flipped { transform: rotateY(180deg); cursor: default; animation: none !important; }
+    .card.flipped:hover { transform: rotateY(180deg); }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-7px); }
+    }
+
+    .card-face {
+      position: absolute; inset: 0;
+      border-radius: var(--radius);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Back */
+    .card-back {
+      background: #6e0f1e;
+      background-image:
+        repeating-linear-gradient(45deg,  rgba(255,255,255,0.035) 0, rgba(255,255,255,0.035) 1px, transparent 0, transparent 50%),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.035) 0, rgba(255,255,255,0.035) 1px, transparent 0, transparent 50%);
+      background-size: 14px 14px;
+      border: 7px solid #fefefe;
+      box-shadow: 0 22px 64px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(255,255,255,0.1);
+    }
+    .card-back::before {
+      content: '';
+      position: absolute; inset: 6px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+    }
+    .card-back::after {
+      content: 'Appuyer';
+      position: absolute;
+      bottom: 18px; left: 0; right: 0;
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 0.5rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.2);
+    }
+
+    /* Front */
+    .card-front {
+      background: #fafaf8;
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+      box-shadow: 0 22px 64px rgba(0,0,0,0.85);
+    }
+    .card-front.red-card { color: #b71c1c; }
+    .card-front.black-card { color: #1a1a1a; }
+
+    .corner { font-family: 'DM Sans', sans-serif; font-size: 1.05rem; font-weight: 600; line-height: 1.15; white-space: pre; }
+    .corner.btm { transform: rotate(180deg); align-self: flex-end; }
+    .center-suit { font-size: 5.2rem; text-align: center; flex: 1; display: flex; align-items: center; justify-content: center; }
+    .center-suit.ace { font-size: 6.5rem; }
+
+    /* ── Instruction ── */
+    .instruction-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+      min-height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      line-height: 1.55;
+      color: var(--gold);
+      margin-bottom: 22px;
+      transition: border-color 0.4s, background 0.4s, color 0.4s;
+    }
+    .instruction-box.idle {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-family: 'DM Sans', sans-serif;
+      font-style: italic;
+    }
+    .instruction-box.win {
+      border-color: rgba(200,151,42,0.4);
+      background: rgba(200,151,42,0.05);
+      color: var(--gold2);
+      font-size: 1.25rem;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    .btn-cycle {
+      width: 100%;
+      padding: 15px;
+      background: transparent;
+      border: 1px solid rgba(200,151,42,0.3);
+      border-radius: 50px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      cursor: pointer;
+      transition: background 0.22s, border-color 0.22s;
+      margin-bottom: 10px;
+    }
+    .btn-cycle:hover { background: rgba(200,151,42,0.07); border-color: rgba(200,151,42,0.55); }
+
+    .game-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 14px;
+    }
+    .link-btn {
+      background: none; border: none;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.2s;
+      padding: 0;
+    }
+    .link-btn:hover { color: var(--text); }
+
+    /* ─────────────────────────── MODAL ─────────────────────────────── */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      backdrop-filter: blur(6px);
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 380px; width: 100%;
+      max-height: 85vh; overflow-y: auto;
+      padding: 32px 26px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.8);
+      animation: fadeUp 0.3s ease both;
+    }
+    .modal h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 28px;
+      text-transform: uppercase;
+    }
+    .rule-section { margin-bottom: 22px; }
+    .rule-section h3 {
+      font-size: 0.58rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .rule-item {
+      display: flex; gap: 12px;
+      margin-bottom: 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      align-items: flex-start;
+    }
+    .rule-tag {
+      flex-shrink: 0;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.56rem;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-top: 3px;
+    }
+    .modal-close {
+      width: 100%; margin-top: 10px;
+      padding: 13px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .modal-close:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+    /* ─────────────────────────── ANIMATIONS ───────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { border-color: rgba(200,151,42,0.18); }
+      50%       { border-color: rgba(200,151,42,0.5); }
+    }
+
+    /* Ambient glows */
+    .glow {
+      position: fixed; pointer-events: none; z-index: 0;
+      border-radius: 50%; filter: blur(90px);
+    }
+    .glow-1 { width: 550px; height: 550px; top: -220px; left: 50%; transform: translateX(-50%); background: radial-gradient(circle, rgba(155,35,53,0.07) 0%, transparent 70%); }
+    .glow-2 { width: 400px; height: 400px; bottom: -120px; left: 50%; transform: translateX(-50%); background: radial-gradient(circle, rgba(200,151,42,0.04) 0%, transparent 70%); }
+  </style>
+</head>
+<body>
+
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<!-- ══════════════════════ SETUP ══════════════════════ -->
+<div id="setup">
+  <div class="setup-inner">
+
+    <div class="logo-mark">♠</div>
+
+    <h1 class="setup-title">JEU DE L'<em>AS</em></h1>
+    <p class="setup-subtitle">Édition puriste &nbsp;·&nbsp; 29 cartes</p>
+
+    <div class="ornament">
+      <div class="ornament-line"></div>
+      <div class="ornament-diamond"></div>
+      <div class="ornament-line"></div>
+    </div>
+
+    <p class="choose-label">Choisissez votre enseigne cible</p>
+
+    <div class="suit-grid">
+      <button class="suit-btn red" onclick="initGame('♥️')">
+        <div class="suit-btn-inner">
+          <span class="suit-emoji">♥️</span>
+          <span class="suit-name">Cœur</span>
+        </div>
+      </button>
+      <button class="suit-btn red" onclick="initGame('♦️')">
+        <div class="suit-btn-inner">
+          <span class="suit-emoji">♦️</span>
+          <span class="suit-name">Carreau</span>
+        </div>
+      </button>
+      <button class="suit-btn black" onclick="initGame('♠️')">
+        <div class="suit-btn-inner">
+          <span class="suit-emoji">♠️</span>
+          <span class="suit-name">Pique</span>
+        </div>
+      </button>
+      <button class="suit-btn black" onclick="initGame('♣️')">
+        <div class="suit-btn-inner">
+          <span class="suit-emoji">♣️</span>
+          <span class="suit-name">Trèfle</span>
+        </div>
+      </button>
+    </div>
+
+    <p class="setup-info">Un seul As est caché dans le paquet</p>
+  </div>
+</div>
+
+<!-- ══════════════════════ GAME ══════════════════════ -->
+<div id="game">
+
+  <div class="game-header">
+    <span class="game-title">Jeu de l'As</span>
+    <div class="target-chip">
+      Cible &nbsp;<strong id="targetDisplay"></strong>
+    </div>
+  </div>
+
+  <div class="progress-row">
+    <span class="progress-label" id="countLabel">29 restantes</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <span class="progress-label" id="drawnLabel">0 tirées</span>
+  </div>
+
+  <div class="card-stage">
+    <div class="card drawable" id="cardEl" onclick="onCardClick()">
+      <div class="card-face card-back"></div>
+      <div class="card-face card-front" id="cardFront">
+        <div class="corner top" id="cornerTL"></div>
+        <div class="center-suit" id="centerSuit"></div>
+        <div class="corner btm" id="cornerBR"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="instruction-box idle" id="instructionBox">
+    Appuyez sur la carte pour piocher.
+  </div>
+
+  <button class="btn-cycle" id="winBtn" onclick="resetGame()" style="display:none;">
+    ✦ &nbsp; Nouveau cycle
+  </button>
+
+  <div class="game-footer">
+    <button class="link-btn" onclick="openModal()">Règles</button>
+    <button class="link-btn" onclick="confirmReset()">Réinitialiser</button>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ MODAL ══════════════════════ -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <h2>Règles du jeu</h2>
+
+    <div class="rule-section">
+      <h3>Objectif</h3>
+      <div class="rule-item">
+        <span class="rule-tag">AS</span>
+        <span>L'As de votre couleur cible est l'unique chemin vers la récompense finale.</span>
+      </div>
+    </div>
+
+    <div class="rule-section">
+      <h3>Figures</h3>
+      <div class="rule-item">
+        <span class="rule-tag">ROI</span>
+        <span>13 min maintenant + 13 min demain matin. <em>(Cible : 26 + 26 min)</em></span>
+      </div>
+      <div class="rule-item">
+        <span class="rule-tag">DAME</span>
+        <span>24h d'abstinence. <em>(Cible : 48h)</em></span>
+      </div>
+      <div class="rule-item">
+        <span class="rule-tag">VALET</span>
+        <span>11 min + durée de la session précédente. <em>(Cible : 22 min + précédent)</em></span>
+      </div>
+    </div>
+
+    <div class="rule-section">
+      <h3>Cartes numériques (7 à 10)</h3>
+      <div class="rule-item">
+        <span class="rule-tag">CIBLE</span>
+        <span>Durée doublée <em>ou</em> abstinence 24h (au choix).</span>
+      </div>
+      <div class="rule-item">
+        <span class="rule-tag">AUTRE</span>
+        <span>Durée en minutes indiquée par la valeur de la carte.</span>
+      </div>
+    </div>
+
+    <button class="modal-close" onclick="closeModal()">Fermer</button>
+  </div>
+</div>
+
+<script>
+  const TOTAL = 29;
+  let deck = [], targetColor = '', lastTime = 0, drawn = 0;
+  let isAnimating = false;
+
+  const KEY = { deck:'as_deck_v3', target:'as_target_v3', last:'as_last_v3', drawn:'as_drawn_v3' };
+
+  /* ── Persistence ── */
+  function save() {
+    localStorage.setItem(KEY.deck,   JSON.stringify(deck));
+    localStorage.setItem(KEY.target, targetColor);
+    localStorage.setItem(KEY.last,   lastTime);
+    localStorage.setItem(KEY.drawn,  drawn);
+  }
+  function loadSaved() {
+    const d = localStorage.getItem(KEY.deck);
+    if (!d) return false;
+    deck        = JSON.parse(d);
+    targetColor = localStorage.getItem(KEY.target) || '';
+    lastTime    = parseInt(localStorage.getItem(KEY.last)  || 0);
+    drawn       = parseInt(localStorage.getItem(KEY.drawn) || 0);
+    return true;
+  }
+
+  /* ── Deck ── */
+  function buildDeck(color) {
+    const suits  = ['♥️','♦️','♠️','♣️'];
+    const values = [{n:'7',v:7},{n:'8',v:8},{n:'9',v:9},{n:'10',v:10},{n:'J',v:11},{n:'Q',v:12},{n:'K',v:13}];
+    const d = [];
+    suits.forEach(s => values.forEach(v => d.push({suit:s, name:v.n, val:v.v})));
+    d.push({suit:color, name:'A', val:1});
+    return d.sort(() => Math.random() - 0.5);
+  }
+
+  /* ── Init ── */
+  function initGame(color) {
+    targetColor = color;
+    deck = buildDeck(color);
+    drawn = 0; lastTime = 0;
+    save();
+    showGame();
+  }
+
+  function showGame() {
+    document.getElementById('setup').style.display = 'none';
+    const g = document.getElementById('game');
+    g.style.display = 'flex';
+    g.style.animation = 'fadeUp 0.5s ease both';
+    document.getElementById('targetDisplay').textContent = targetColor;
+    resetCardVisual();
+    updateProgress();
+  }
+
+  /* ── Card click ── */
+  function onCardClick() {
+    const cardEl = document.getElementById('cardEl');
+    if (cardEl.classList.contains('flipped') || isAnimating || !deck.length) return;
+    drawCard();
+  }
+
+  /* ── Draw ── */
+  function drawCard() {
+    if (!deck.length || isAnimating) return;
+    isAnimating = true;
+
+    const card     = deck.pop();
+    drawn++;
+    const isRed    = card.suit === '♥️' || card.suit === '♦️';
+    const isTarget = card.suit === targetColor;
+
+    // Populate front before flip
+    const front = document.getElementById('cardFront');
+    front.className = 'card-face card-front ' + (isRed ? 'red-card' : 'black-card');
+    document.getElementById('cornerTL').textContent = card.name + '\n' + card.suit;
+    document.getElementById('cornerBR').textContent = card.name + '\n' + card.suit;
+    const cs = document.getElementById('centerSuit');
+    cs.textContent = card.suit;
+    cs.className   = 'center-suit' + (card.name === 'A' ? ' ace' : '');
+
+    // Flip
+    const cardEl = document.getElementById('cardEl');
+    cardEl.classList.remove('drawable');
+    cardEl.classList.add('flipped');
+
+    setTimeout(() => {
+      applyRule(card, isTarget);
+      isAnimating = false;
+    }, 340);
+
+    save();
+    updateProgress();
+  }
+
+  /* ── Rules ── */
+  function applyRule(card, isTarget) {
+    const box = document.getElementById('instructionBox');
+    box.className = 'instruction-box';
+    let msg = '', currentTime = 0;
+
+    if (card.name === 'A') {
+      msg = '✦ Félicitations — tu as le droit de jouir !';
+      box.classList.add('win');
+      document.getElementById('winBtn').style.display = 'block';
+      localStorage.clear();
+      box.textContent = msg;
+      return;
+    }
+
+    if (card.name === 'K') {
+      const t = isTarget ? 26 : 13;
+      msg = `${t} min maintenant, puis ${t} min demain matin.`;
+      currentTime = t * 2;
+    } else if (card.name === 'Q') {
+      const h = isTarget ? 48 : 24;
+      msg = `${h}h d'abstinence — pas de masturbation.`;
+      currentTime = 0;
+    } else if (card.name === 'J') {
+      const base  = isTarget ? 22 : 11;
+      const total = base + lastTime;
+      msg = `${total} min (${base} + ${lastTime} min de la session précédente).`;
+      currentTime = total;
+    } else if (isTarget) {
+      const t = card.val * 2;
+      msg = `${t} min sans jouir — ou — abstinence 24h.`;
+      currentTime = t;
+    } else {
+      msg = `${card.val} minutes de masturbation sans jouir.`;
+      currentTime = card.val;
+    }
+
+    lastTime = currentTime;
+    save();
+    box.textContent = msg;
+
+    // Auto-flip back after 2.2s so user can draw next card
+    if (deck.length > 0) {
+      setTimeout(() => {
+        const cardEl = document.getElementById('cardEl');
+        cardEl.classList.remove('flipped');
+        void cardEl.offsetWidth;
+        setTimeout(() => cardEl.classList.add('drawable'), 560);
+      }, 2200);
+    }
+  }
+
+  /* ── Progress ── */
+  function updateProgress() {
+    const remaining = deck.length;
+    const pct = ((TOTAL - remaining) / TOTAL) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('countLabel').textContent = remaining + ' restante' + (remaining > 1 ? 's' : '');
+    document.getElementById('drawnLabel').textContent = drawn + ' tirée' + (drawn > 1 ? 's' : '');
+  }
+
+  function resetCardVisual() {
+    const cardEl = document.getElementById('cardEl');
+    cardEl.classList.remove('flipped');
+    cardEl.classList.add('drawable');
+    document.getElementById('instructionBox').className = 'instruction-box idle';
+    document.getElementById('instructionBox').textContent = 'Appuyez sur la carte pour piocher.';
+    document.getElementById('winBtn').style.display = 'none';
+  }
+
+  /* ── Reset ── */
+  function confirmReset() {
+    if (confirm('Réinitialiser le cycle en cours ?')) resetGame();
+  }
+  function resetGame() { localStorage.clear(); location.reload(); }
+
+  /* ── Modal ── */
+  function openModal() { document.getElementById('overlay').classList.add('open'); }
+  function closeModal(e) {
+    if (!e || e.target === document.getElementById('overlay'))
+      document.getElementById('overlay').classList.remove('open');
+  }
+
+  /* ── Boot ── */
+  window.onload = () => { if (loadSaved()) showGame(); };
+</script>
+</body>
+</html>
