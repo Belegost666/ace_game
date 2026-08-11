@@ -36,7 +36,7 @@
       overflow-x: hidden;
     }
 
-    /* ─────────────────────────── SETUP PAGE ───────────────────────── */
+    /* SETUP PAGE */
     #setup {
       display: flex;
       flex-direction: column;
@@ -192,7 +192,7 @@
       opacity: 0.65;
     }
 
-    /* ─────────────────────────── GAME VIEW ─────────────────────────── */
+    /* GAME VIEW */
     #game {
       display: none;
       flex-direction: column;
@@ -248,7 +248,7 @@
       transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
     }
 
-    /* ── Card ── */
+    /* Card */
     .card-stage {
       display: flex;
       justify-content: center;
@@ -281,7 +281,6 @@
       -webkit-backface-visibility: hidden;
     }
 
-    /* Back */
     .card-back {
       background: #6e0f1e;
       background-image:
@@ -309,7 +308,6 @@
       color: rgba(255,255,255,0.2);
     }
 
-    /* Front */
     .card-front {
       background: #fafaf8;
       transform: rotateY(180deg);
@@ -327,7 +325,7 @@
     .center-suit { font-size: 5.2rem; text-align: center; flex: 1; display: flex; align-items: center; justify-content: center; }
     .center-suit.ace { font-size: 6.5rem; }
 
-    /* ── Instruction ── */
+    /* Instruction */
     .instruction-box {
       width: 100%;
       background: var(--surface);
@@ -399,7 +397,7 @@
     }
     .link-btn:hover { color: var(--text); }
 
-    /* ─────────────────────────── MODAL ─────────────────────────────── */
+    /* MODAL */
     .overlay {
       display: none;
       position: fixed; inset: 0;
@@ -477,7 +475,7 @@
     }
     .modal-close:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
 
-    /* ─────────────────────────── ANIMATIONS ───────────────────────── */
+    /* ANIMATIONS */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(20px); }
       to   { opacity: 1; transform: translateY(0); }
@@ -487,7 +485,6 @@
       50%       { border-color: rgba(200,151,42,0.5); }
     }
 
-    /* Ambient glows */
     .glow {
       position: fixed; pointer-events: none; z-index: 0;
       border-radius: 50%; filter: blur(90px);
@@ -501,12 +498,10 @@
 <div class="glow glow-1"></div>
 <div class="glow glow-2"></div>
 
-<!-- ══════════════════════ SETUP ══════════════════════ -->
+<!-- SETUP -->
 <div id="setup">
   <div class="setup-inner">
-
     <div class="logo-mark">♠</div>
-
     <h1 class="setup-title">JEU DE L'<em>AS</em></h1>
     <p class="setup-subtitle">Édition puriste &nbsp;·&nbsp; 29 cartes</p>
 
@@ -516,7 +511,7 @@
       <div class="ornament-line"></div>
     </div>
 
-    <p class="choose-label">Choisissez votre enseigne cible</p>
+    <p class="choose-label">Choisissez votre couleur cible</p>
 
     <div class="suit-grid">
       <button class="suit-btn red" onclick="initGame('♥️')">
@@ -549,7 +544,7 @@
   </div>
 </div>
 
-<!-- ══════════════════════ GAME ══════════════════════ -->
+<!-- GAME -->
 <div id="game">
 
   <div class="game-header">
@@ -593,7 +588,7 @@
 
 </div>
 
-<!-- ══════════════════════ MODAL ══════════════════════ -->
+<!-- MODAL -->
 <div class="overlay" id="overlay" onclick="closeModal(event)">
   <div class="modal">
     <h2>Règles du jeu</h2>
@@ -602,7 +597,7 @@
       <h3>Objectif</h3>
       <div class="rule-item">
         <span class="rule-tag">AS</span>
-        <span>L'As de votre couleur cible est l'unique chemin vers la récompense finale.</span>
+        <span>L'As de votre couleur cible permet la libération : 11 min de masturbation puis orgasme.</span>
       </div>
     </div>
 
@@ -610,15 +605,15 @@
       <h3>Figures</h3>
       <div class="rule-item">
         <span class="rule-tag">ROI</span>
-        <span>13 min maintenant + 13 min demain matin. <em>(Cible : 26 + 26 min)</em></span>
+        <span>Tire 2 cartes supplémentaires (3 si couleur cible) et additionne leurs durées. Valet/Dame tirés = 11 min.</span>
       </div>
       <div class="rule-item">
         <span class="rule-tag">DAME</span>
-        <span>24h d'abstinence. <em>(Cible : 48h)</em></span>
+        <span>24h d'abstinence. <em>(Couleur cible : 48h)</em></span>
       </div>
       <div class="rule-item">
         <span class="rule-tag">VALET</span>
-        <span>11 min + durée de la session précédente. <em>(Cible : 22 min + précédent)</em></span>
+        <span>Durée de la session précédente (masturbation ou abstinence). <em>(Couleur cible : x2)</em></span>
       </div>
     </div>
 
@@ -626,7 +621,7 @@
       <h3>Cartes numériques (7 à 10)</h3>
       <div class="rule-item">
         <span class="rule-tag">CIBLE</span>
-        <span>Durée doublée <em>ou</em> abstinence 24h (au choix).</span>
+        <span>Durée doublée sans jouir (14 à 20 min).</span>
       </div>
       <div class="rule-item">
         <span class="rule-tag">AUTRE</span>
@@ -640,43 +635,50 @@
 
 <script>
   const TOTAL = 29;
-  let deck = [], targetColor = '', lastTime = 0, drawn = 0;
+  let deck = [], targetColor = '', lastSession = { type: 'time', value: 0 }, drawn = 0;
   let isAnimating = false;
 
-  const KEY = { deck:'as_deck_v3', target:'as_target_v3', last:'as_last_v3', drawn:'as_drawn_v3' };
+  const KEY = { deck:'as_deck_v4', target:'as_target_v4', last:'as_last_v4', drawn:'as_drawn_v4' };
 
-  /* ── Persistence ── */
+  /* Persistence */
   function save() {
     localStorage.setItem(KEY.deck,   JSON.stringify(deck));
     localStorage.setItem(KEY.target, targetColor);
-    localStorage.setItem(KEY.last,   lastTime);
+    localStorage.setItem(KEY.last,   JSON.stringify(lastSession));
     localStorage.setItem(KEY.drawn,  drawn);
   }
+
   function loadSaved() {
     const d = localStorage.getItem(KEY.deck);
     if (!d) return false;
     deck        = JSON.parse(d);
     targetColor = localStorage.getItem(KEY.target) || '';
-    lastTime    = parseInt(localStorage.getItem(KEY.last)  || 0);
+    lastSession = JSON.parse(localStorage.getItem(KEY.last) || '{"type":"time","value":0}');
     drawn       = parseInt(localStorage.getItem(KEY.drawn) || 0);
     return true;
   }
 
-  /* ── Deck ── */
-  function buildDeck(color) {
+  /* Deck: 29 cards total */
+  function buildDeck(target) {
     const suits  = ['♥️','♦️','♠️','♣️'];
     const values = [{n:'7',v:7},{n:'8',v:8},{n:'9',v:9},{n:'10',v:10},{n:'J',v:11},{n:'Q',v:12},{n:'K',v:13}];
     const d = [];
-    suits.forEach(s => values.forEach(v => d.push({suit:s, name:v.n, val:v.v})));
-    d.push({suit:color, name:'A', val:1});
+    
+    suits.forEach(s => {
+      values.forEach(v => d.push({suit:s, name:v.n, val:v.v}));
+      if (s === target) {
+        d.push({suit:s, name:'A', val:1});
+      }
+    });
     return d.sort(() => Math.random() - 0.5);
   }
 
-  /* ── Init ── */
+  /* Init */
   function initGame(color) {
     targetColor = color;
     deck = buildDeck(color);
-    drawn = 0; lastTime = 0;
+    drawn = 0; 
+    lastSession = { type: 'time', value: 0 };
     save();
     showGame();
   }
@@ -691,24 +693,15 @@
     updateProgress();
   }
 
-  /* ── Card click ── */
+  /* Card click */
   function onCardClick() {
     const cardEl = document.getElementById('cardEl');
     if (cardEl.classList.contains('flipped') || isAnimating || !deck.length) return;
     drawCard();
   }
 
-  /* ── Draw ── */
-  function drawCard() {
-    if (!deck.length || isAnimating) return;
-    isAnimating = true;
-
-    const card     = deck.pop();
-    drawn++;
-    const isRed    = card.suit === '♥️' || card.suit === '♦️';
-    const isTarget = card.suit === targetColor;
-
-    // Populate front before flip
+  function renderCardFront(card) {
+    const isRed = card.suit === '♥️' || card.suit === '♦️';
     const front = document.getElementById('cardFront');
     front.className = 'card-face card-front ' + (isRed ? 'red-card' : 'black-card');
     document.getElementById('cornerTL').textContent = card.name + '\n' + card.suit;
@@ -716,8 +709,19 @@
     const cs = document.getElementById('centerSuit');
     cs.textContent = card.suit;
     cs.className   = 'center-suit' + (card.name === 'A' ? ' ace' : '');
+  }
 
-    // Flip
+  /* Draw */
+  function drawCard() {
+    if (!deck.length || isAnimating) return;
+    isAnimating = true;
+
+    const card     = deck.pop();
+    drawn++;
+    const isTarget = card.suit === targetColor;
+
+    renderCardFront(card);
+
     const cardEl = document.getElementById('cardEl');
     cardEl.classList.remove('drawable');
     cardEl.classList.add('flipped');
@@ -731,14 +735,14 @@
     updateProgress();
   }
 
-  /* ── Rules ── */
+  /* Rules logic */
   function applyRule(card, isTarget) {
     const box = document.getElementById('instructionBox');
     box.className = 'instruction-box';
-    let msg = '', currentTime = 0;
+    let msg = '';
 
     if (card.name === 'A') {
-      msg = '✦ Félicitations — tu as le droit de jouir !';
+      msg = '✦ Victoire ! 11 minutes de masturbation, puis orgasme autorisé !';
       box.classList.add('win');
       document.getElementById('winBtn').style.display = 'block';
       localStorage.clear();
@@ -746,44 +750,74 @@
       return;
     }
 
-    if (card.name === 'K') {
-      const t = isTarget ? 26 : 13;
-      msg = `${t} min maintenant, puis ${t} min demain matin.`;
-      currentTime = t * 2;
-    } else if (card.name === 'Q') {
+    if (card.name === 'Q') {
       const h = isTarget ? 48 : 24;
-      msg = `${h}h d'abstinence — pas de masturbation.`;
-      currentTime = 0;
-    } else if (card.name === 'J') {
-      const base  = isTarget ? 22 : 11;
-      const total = base + lastTime;
-      msg = `${total} min (${base} + ${lastTime} min de la session précédente).`;
-      currentTime = total;
-    } else if (isTarget) {
-      const t = card.val * 2;
-      msg = `${t} min sans jouir — ou — abstinence 24h.`;
-      currentTime = t;
-    } else {
-      msg = `${card.val} minutes de masturbation sans jouir.`;
-      currentTime = card.val;
+      msg = `${h}h d'abstinence requises.`;
+      lastSession = { type: 'abstinence', value: h };
+    } 
+    else if (card.name === 'J') {
+      if (lastSession.type === 'abstinence') {
+        const h = isTarget ? lastSession.value * 2 : lastSession.value;
+        msg = `Valet ! ${h}h d'abstinence (basé sur la session précédente).`;
+        lastSession = { type: 'abstinence', value: h };
+      } else {
+        const m = isTarget ? lastSession.value * 2 : lastSession.value;
+        msg = `Valet ! ${m} min de masturbation sans jouir.`;
+        lastSession = { type: 'time', value: m };
+      }
+    } 
+    else if (card.name === 'K') {
+      const numToDraw = isTarget ? 3 : 2;
+      let totalMin = 0;
+      let drawnCardsText = [];
+
+      for (let i = 0; i < numToDraw; i++) {
+        if (deck.length > 0) {
+          const extraCard = deck.pop();
+          drawn++;
+          const extraIsTarget = extraCard.suit === targetColor;
+          let val = 0;
+
+          if (extraCard.name === 'J' || extraCard.name === 'Q') {
+            val = 11;
+          } else if (extraCard.name === 'K') {
+            val = extraIsTarget ? 26 : 13;
+          } else if (extraCard.name === 'A') {
+            val = 11;
+          } else {
+            val = extraIsTarget ? extraCard.val * 2 : extraCard.val;
+          }
+
+          totalMin += val;
+          drawnCardsText.push(`${extraCard.name}${extraCard.suit} (${val}m)`);
+        }
+      }
+
+      msg = `Roi ! ${numToDraw} cartes tirées : [${drawnCardsText.join(', ')}] → Total : ${totalMin} min de masturbation.`;
+      lastSession = { type: 'time', value: totalMin };
+    } 
+    else {
+      // Numerical cards (7-10)
+      const min = isTarget ? card.val * 2 : card.val;
+      msg = `${min} minutes de masturbation sans jouir.`;
+      lastSession = { type: 'time', value: min };
     }
 
-    lastTime = currentTime;
     save();
     box.textContent = msg;
 
-    // Auto-flip back after 2.2s so user can draw next card
+    // Flip back automatically to allow next draw
     if (deck.length > 0) {
       setTimeout(() => {
         const cardEl = document.getElementById('cardEl');
         cardEl.classList.remove('flipped');
         void cardEl.offsetWidth;
         setTimeout(() => cardEl.classList.add('drawable'), 560);
-      }, 2200);
+      }, 2500);
     }
   }
 
-  /* ── Progress ── */
+  /* UI Updates */
   function updateProgress() {
     const remaining = deck.length;
     const pct = ((TOTAL - remaining) / TOTAL) * 100;
@@ -801,20 +835,17 @@
     document.getElementById('winBtn').style.display = 'none';
   }
 
-  /* ── Reset ── */
   function confirmReset() {
     if (confirm('Réinitialiser le cycle en cours ?')) resetGame();
   }
   function resetGame() { localStorage.clear(); location.reload(); }
 
-  /* ── Modal ── */
   function openModal() { document.getElementById('overlay').classList.add('open'); }
   function closeModal(e) {
     if (!e || e.target === document.getElementById('overlay'))
       document.getElementById('overlay').classList.remove('open');
   }
 
-  /* ── Boot ── */
   window.onload = () => { if (loadSaved()) showGame(); };
 </script>
 </body>
